@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LoveDilSe — Long Distance Video Call & Live Cake Celebration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/1.86.0/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0b0612;
+      --rose-primary: #f43f5e;
+      --amber-gold: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 25% 15%, #2a0e3d 0%, #0d0717 55%, #06030a 100%);
+      color: #ffffff;
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(28, 15, 46, 0.86), rgba(14, 8, 24, 0.92));
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .glass-pill {
+      background: rgba(18, 10, 30, 0.74);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Royal Golden Crown Filter Frame (Only on Birthday Cake Cutter) */
+    .birthday-crown-frame {
+      box-shadow: inset 0 0 42px rgba(251, 191, 36, 0.45), 0 0 28px rgba(251, 191, 36, 0.35);
+      border: 2.5px solid rgba(251, 191, 36, 0.85) !important;
+    }
+
+    @keyframes crownFloat {
+      0%, 100% { transform: translate(-50%, 0px) rotate(-2deg); }
+      50% { transform: translate(-50%, -6px) rotate(2deg); }
+    }
+
+    .crown-badge-anim {
+      animation: crownFloat 2.4s ease-in-out infinite;
+    }
+
+    /* Floating Side Balloons */
+    @keyframes floatBalloon {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-22px) rotate(5deg); }
+    }
+
+    @keyframes popBalloon {
+      0% { transform: scale(1); opacity: 1; }
+      45% { transform: scale(1.48); opacity: 0.9; filter: brightness(1.7); }
+      100% { transform: scale(0.05); opacity: 0; }
+    }
+
+    .balloon-node {
+      animation: floatBalloon var(--dur, 4.2s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .balloon-burst {
+      animation: popBalloon 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+      pointer-events: none;
+    }
+
+    /* Flickering Realistic Candle Flame (Mombatti) */
+    @keyframes flickerFlame {
+      0%, 100% { transform: translateX(-50%) scale(1) rotate(-2deg); border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; }
+      33% { transform: translateX(-50%) scale(1.07, 0.94) rotate(2deg); }
+      66% { transform: translateX(-50%) scale(0.95, 1.08) rotate(-1deg); }
+    }
+
+    @keyframes blowSwayFlame {
+      0%, 100% { transform: translateX(-30%) scale(0.75, 0.6) skewX(28deg); opacity: 0.7; }
+      50% { transform: translateX(-20%) scale(0.55, 0.45) skewX(38deg); opacity: 0.45; }
+    }
+
+    .mombatti-flame {
+      position: absolute;
+      top: -36px;
+      left: 50%;
+      width: 18px;
+      height: 32px;
+      background: radial-gradient(ellipse at bottom, #ffffff 12%, #fde047 45%, #f97316 82%, rgba(239, 68, 68, 0) 100%);
+      box-shadow: 0 0 18px #fbbf24, 0 0 36px #f97316, 0 0 56px rgba(251, 191, 36, 0.55);
+      animation: flickerFlame 0.75s infinite alternate ease-in-out;
+      transform-origin: bottom center;
+    }
+
+    .mombatti-flame.blowing {
+      animation: blowSwayFlame 0.16s infinite ease-in-out !important;
+    }
+
+    @keyframes riseSmoke {
+      0% { opacity: 0.9; transform: translate(-50%, 0) scale(0.5); }
+      100% { opacity: 0; transform: translate(-35%, -62px) scale(2.4); }
+    }
+
+    .mombatti-smoke {
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      width: 15px;
+      height: 15px;
+      background: rgba(241, 245, 249, 0.72);
+      border-radius: 50%;
+      filter: blur(4px);
+      animation: riseSmoke 1.7s ease-out forwards;
+    }
+
+    /* Cake Slice & Sponge Reveal */
+    .cake-half-l, .cake-half-r {
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cake-sliced .cake-half-l {
+      transform: translateX(-28px) rotate(-4deg);
+    }
+
+    .cake-sliced .cake-half-r {
+      transform: translateX(28px) rotate(4deg);
+    }
+
+    .cake-inner-sponge {
+      opacity: 0;
+      transition: opacity 0.6s ease 0.2s;
+    }
+
+    .cake-sliced .cake-inner-sponge {
+      opacity: 1;
+    }
+
+    /* Hovering Silver Cake Knife */
+    @keyframes hoverKnife {
+      0%, 100% { transform: translateY(0px) rotate(-14deg); }
+      50% { transform: translateY(-9px) rotate(-9deg); }
+    }
+
+    .knife-ready {
+      animation: hoverKnife 1.7s ease-in-out infinite;
+      transition: transform 0.35s ease;
+    }
+
+    .knife-sliced {
+      animation: none !important;
+      transform: translateY(42px) rotate(-2deg) scale(1.05) !important;
+    }
+
+    /* Musician Sway & Strum Animations */
+    @keyframes musicianGroove {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-5px) rotate(2deg); }
+    }
+
+    @keyframes strumHand {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(6px) rotate(12deg); }
+    }
+
+    @keyframes pianoHands {
+      0%, 100% { transform: translateX(0px) translateY(0px); }
+      33% { transform: translateX(6px) translateY(3px); }
+      66% { transform: translateX(-5px) translateY(2px); }
+    }
+
+    @keyframes floatNote {
+      0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translate(18px, -46px) scale(1.2); opacity: 0; }
+    }
+
+    .musician-sway {
+      animation: musicianGroove 1.4s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    .strum-arm {
+      animation: strumHand 0.38s ease-in-out infinite;
+      transform-origin: 96px 96px;
+    }
+
+    .piano-hands-anim {
+      animation: pianoHands 0.65s ease-in-out infinite;
+    }
+
+    .music-note-1 { animation: floatNote 2.1s ease-out infinite; }
+    .music-note-2 { animation: floatNote 2.1s ease-out 0.7s infinite; }
+    .music-note-3 { animation: floatNote 2.1s ease-out 1.4s infinite; }
+
+    /* Camera Flash Effect on Snapshot */
+    @keyframes cameraFlash {
+      0% { opacity: 0.92; }
+      100% { opacity: 0; }
+    }
+
+    .flash-overlay {
+      animation: cameraFlash 0.45s ease-out forwards;
+    }
+
+    /* Draggable WhatsApp-style Floating PiP Box */
+    .whatsapp-pip {
+      position: fixed !important;
+      bottom: 105px;
+      right: 16px;
+      width: 120px !important;
+      height: 170px !important;
+      flex: none !important;
+      border-radius: 20px;
+      overflow: hidden;
+      z-index: 35;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.8);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .whatsapp-pip:active {
+      cursor: grabbing;
+    }
+
+    @media (min-width: 640px) {
+      .whatsapp-pip {
+        width: 168px !important;
+        height: 228px !important;
+        bottom: 112px;
+        right: 28px;
+      }
+    }
+
+    /* Unread Message Top Toast Slide */
+    @keyframes slideToastDown {
+      0% { transform: translate(-50%, -130%); opacity: 0; }
+      100% { transform: translate(-50%, 0); opacity: 1; }
+    }
+
+    .toast-active {
+      animation: slideToastDown 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 999px; }
+  </style>
+</head>
+<body class="relative overflow-hidden select-none">
+
+  <!-- Snapshot Camera Flash Layer -->
+  <div id="snapshotFlashLayer" class="hidden fixed inset-0 z-50 bg-white pointer-events-none"></div>
+
+  <!-- ==================== 1. LOVEDILSE ENTRY / ROOM LOBBY ==================== -->
+  <section id="lobbyScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="absolute top-10 left-8 w-64 h-64 bg-rose-600/25 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-10 right-8 w-72 h-72 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="glass-panel w-full max-w-md rounded-3xl p-6 sm:p-8 relative z-10">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-rose-500 via-pink-500 to-amber-400 shadow-lg shadow-rose-500/35 mb-3.5 text-white">
+          <i data-lucide="heart-handshake" class="w-8 h-8 stroke-[2]"></i>
+        </div>
+        <h1 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-rose-200 via-white to-amber-200 bg-clip-text text-transparent">
+          LoveDilSe
+        </h1>
+        <p class="text-xs sm:text-sm text-rose-100/75 mt-1 font-medium">
+          Private Video Call & Live Cake Celebration
+        </p>
+      </div>
+
+      <form id="entryForm" class="space-y-4">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-widest text-rose-200/85 mb-1.5">
+            Apna Naam (Your Name)
+          </label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-rose-300/70 absolute left-4 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="userNameInput"
+              required
+              maxlength="20"
+              placeholder="e.g., Rahul ya Priya"
+              class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white/[0.07] border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 transition"
+            />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-[11px] font-bold uppercase tracking-widest text-rose-200/85">
+              Secret Room Code
+            </label>
+            <button
+              type="button"
+              id="genRoomCodeBtn"
+              class="text-xs font-bold text-amber-300 hover:text-amber-200 transition flex items-center gap-1"
+            >
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Generate Code</span>
+            </button>
+          </div>
+          <div class="relative">
+            <i data-lucide="key-round" class="w-4 h-4 text-amber-300/70 absolute left-4 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="roomCodeInput"
+              required
+              maxlength="16"
+              placeholder="e.g., DILSE2026"
+              class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white/[0.07] border border-white/15 text-sm text-white font-mono tracking-widest uppercase placeholder-slate-400 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25 transition"
+            />
+          </div>
+          <p id="lobbyErrMsg" class="hidden text-xs text-rose-400 font-semibold mt-1.5"></p>
+          <p class="text-[11px] text-slate-300/75 mt-1.5">
+            Har code ka apna isolated private server channel hai — doosre room se kabhi connect nahi hoga.
+          </p>
+        </div>
+
+        <!-- Solo Test Mode Toggle -->
+        <label class="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.05] border border-white/10 cursor-pointer hover:bg-white/[0.08] transition">
+          <div class="pr-3">
+            <div class="text-xs font-bold text-amber-200 flex items-center gap-1.5">
+              <i data-lucide="cpu" class="w-3.5 h-3.5 text-amber-300"></i>
+              <span>Solo Preview Mode</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">
+              Akele test karne ke liye ON karein; 2 mobile/tab se live call ke liye OFF rakhein.
+            </div>
+          </div>
+          <input type="checkbox" id="testPartnerToggle" class="w-5 h-5 accent-rose-500 rounded cursor-pointer shrink-0" />
+        </label>
+
+        <button
+          type="submit"
+          class="w-full py-4 rounded-2xl font-bold text-sm tracking-wide bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:brightness-110 active:scale-[0.99] transition shadow-lg shadow-rose-600/35 flex items-center justify-center gap-2.5 cursor-pointer"
+        >
+          <span>Join Private Video Room</span>
+          <i data-lucide="video" class="w-4 h-4 stroke-[2.2]"></i>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== 2. ACTIVE VIDEO CALL & CELEBRATION ROOM ==================== -->
+  <section id="roomScreen" class="hidden fixed inset-0 flex flex-col justify-between overflow-hidden">
+
+    <!-- Top Unread Message Notification Toast -->
+    <div id="topMsgToast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm">
+      <button id="toastReplyBtn" class="w-full glass-panel rounded-2xl p-3.5 border border-rose-400/50 flex items-center gap-3 text-left hover:bg-white/15 transition">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-amber-400 flex items-center justify-center text-white shrink-0 shadow-md">
+          <i data-lucide="mail-open" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between">
+            <span id="toastSenderName" class="text-xs font-extrabold text-rose-300">Partner</span>
+            <span class="text-[10px] font-bold text-amber-300 bg-amber-400/15 px-2 py-0.5 rounded-full">New Msg • Tap</span>
+          </div>
+          <p id="toastMsgBody" class="text-xs text-white truncate mt-0.5"></p>
+        </div>
+      </button>
+    </div>
+
+    <!-- Top Status Header + Universal Snapshot Button -->
+    <header class="relative z-30 flex items-center justify-between px-3 sm:px-5 pt-3 pb-1.5 pointer-events-none">
+      <div class="glass-pill px-3 py-1.5 rounded-full flex items-center gap-2 pointer-events-auto">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-[11px] sm:text-xs font-bold tracking-wider text-slate-100">
+          ROOM: <span id="displayRoomCode" class="text-amber-300 font-mono">---</span>
+        </span>
+        <button id="copyCodeBtn" title="Copy Room Code" class="text-slate-300 hover:text-white ml-0.5 transition">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <!-- Universal Memory Snapshot Button (Works in Birthday, Anniversary, Special & Normal Call) -->
+        <button onclick="captureCelebrationSnapshot()" title="Capture Memory Photo"
+          class="glass-pill px-3 py-1.5 rounded-full flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-amber-200 hover:bg-white/15 active:scale-95 transition">
+          <i data-lucide="camera" class="w-3.5 h-3.5 text-amber-300"></i>
+          <span>Snapshot</span>
+        </button>
+
+        <div class="glass-pill px-3 py-1.5 rounded-full flex items-center gap-2">
+          <span id="partnerOnlineDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="partnerOnlineLabel" class="text-[11px] sm:text-xs font-semibold text-slate-100 max-w-[110px] sm:max-w-none truncate">LoveDilSe Live</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Top Celebration Banner -->
+    <div id="topCelebrationBanner" class="hidden relative z-30 text-center px-4 mt-1 pointer-events-none">
+      <div class="inline-block glass-panel px-7 py-1.5 rounded-full border border-amber-300/40">
+        <h2 id="celebrationBannerText" class="font-script text-3xl sm:text-4xl bg-gradient-to-r from-amber-200 via-rose-200 to-amber-300 bg-clip-text text-transparent drop-shadow">
+          Happy Birthday!
+        </h2>
+      </div>
+    </div>
+
+    <!-- ==================== VIDEO STAGE (SPLIT SCREEN / WHATSAPP PiP) ==================== -->
+    <main id="videoStageContainer" class="absolute inset-0 z-10 flex flex-col sm:flex-row">
+      <!-- Local User Camera Frame -->
+      <div id="localCamBox" class="relative flex-1 h-1/2 sm:h-full bg-slate-950 overflow-hidden transition-all duration-300">
+        <video id="localVideoEl" autoplay playsinline muted class="w-full h-full object-cover transform -scale-x-100"></video>
+
+        <!-- Royal Birthday Crown Filter Overlay (Only visible when Local User is Birthday Cake Cutter) -->
+        <div id="localCrownFilter" class="hidden crown-badge-anim absolute top-14 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex flex-col items-center">
+          <svg viewBox="0 0 120 75" class="w-24 sm:w-32 drop-shadow-[0_6px_18px_rgba(251,191,36,0.75)]">
+            <defs>
+              <linearGradient id="crownGoldL" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="50%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+            </defs>
+            <path d="M18 58 L12 22 L38 40 L60 12 L82 40 L108 22 L102 58 Z" fill="url(#crownGoldL)" stroke="#fef9c3" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="18" y="56" width="84" height="10" rx="4" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
+            <circle cx="60" cy="36" r="4.5" fill="#f43f5e"/>
+            <circle cx="36" cy="44" r="3.5" fill="#38bdf8"/>
+            <circle cx="84" cy="44" r="3.5" fill="#38bdf8"/>
+            <circle cx="12" cy="19" r="4" fill="#fef08a"/>
+            <circle cx="60" cy="9" r="5" fill="#fef08a"/>
+            <circle cx="108" cy="19" r="4" fill="#fef08a"/>
+          </svg>
+          <span class="px-2.5 py-0.5 -mt-1 rounded-full bg-amber-400/90 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider shadow">
+            Birthday Star
+          </span>
+        </div>
+
+        <div id="localFallbackAvatar" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950">
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-rose-500 to-amber-400 flex items-center justify-center text-3xl font-extrabold shadow-xl mb-2.5">
+            <span id="localAvatarLetter">Y</span>
+          </div>
+          <span class="text-xs text-slate-300 font-medium tracking-wide">Camera Off</span>
+        </div>
+        <div class="absolute bottom-3 left-3 z-20 flex items-center gap-1.5">
+          <span id="localBadgeName" class="px-3 py-1 rounded-full text-xs font-semibold bg-black/65 backdrop-blur-md border border-white/15">
+            You
+          </span>
+          <button id="focusLocalBtn" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/90 hover:bg-rose-500 text-white backdrop-blur-md transition flex items-center gap-1">
+            <i data-lucide="maximize-2" class="w-3 h-3"></i>
+            <span>Bada Karein</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Divider Line -->
+      <div id="stageDivider" class="h-[1.5px] w-full sm:h-full sm:w-[1.5px] bg-white/15 z-20"></div>
+
+      <!-- Remote Partner Camera Frame -->
+      <div id="remoteCamBox" class="relative flex-1 h-1/2 sm:h-full bg-slate-900 overflow-hidden transition-all duration-300">
+        <video id="remoteVideoEl" autoplay playsinline class="w-full h-full object-cover"></video>
+
+        <!-- Royal Birthday Crown Filter Overlay (Only visible when Partner is Birthday Cake Cutter) -->
+        <div id="remoteCrownFilter" class="hidden crown-badge-anim absolute top-14 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex flex-col items-center">
+          <svg viewBox="0 0 120 75" class="w-24 sm:w-32 drop-shadow-[0_6px_18px_rgba(251,191,36,0.75)]">
+            <defs>
+              <linearGradient id="crownGoldR" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="50%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+            </defs>
+            <path d="M18 58 L12 22 L38 40 L60 12 L82 40 L108 22 L102 58 Z" fill="url(#crownGoldR)" stroke="#fef9c3" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="18" y="56" width="84" height="10" rx="4" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
+            <circle cx="60" cy="36" r="4.5" fill="#f43f5e"/>
+            <circle cx="36" cy="44" r="3.5" fill="#38bdf8"/>
+            <circle cx="84" cy="44" r="3.5" fill="#38bdf8"/>
+            <circle cx="12" cy="19" r="4" fill="#fef08a"/>
+            <circle cx="60" cy="9" r="5" fill="#fef08a"/>
+            <circle cx="108" cy="19" r="4" fill="#fef08a"/>
+          </svg>
+          <span class="px-2.5 py-0.5 -mt-1 rounded-full bg-amber-400/90 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider shadow">
+            Birthday Star
+          </span>
+        </div>
+
+        <div id="remoteFallbackAvatar" class="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-bl from-rose-950 via-purple-950 to-slate-950">
+          <div class="relative">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-amber-400 to-pink-500 flex items-center justify-center text-3xl font-extrabold shadow-xl mb-2.5">
+              <span id="remoteAvatarLetter">
+                <i data-lucide="heart" class="w-9 h-9 text-white fill-white/80"></i>
+              </span>
+            </div>
+            <span class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shadow-md">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+          <span id="remoteStatusHint" class="text-xs text-rose-200 font-semibold mt-1 tracking-wide">Partner ka intezar hai...</span>
+        </div>
+        <div class="absolute bottom-3 left-3 z-20 flex items-center gap-1.5">
+          <span id="remoteBadgeName" class="px-3 py-1 rounded-full text-xs font-semibold bg-black/65 backdrop-blur-md border border-white/15">
+            Partner
+          </span>
+          <button id="focusRemoteBtn" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/90 hover:bg-rose-500 text-white backdrop-blur-md transition flex items-center gap-1">
+            <i data-lucide="maximize-2" class="w-3 h-3"></i>
+            <span>Bada Karein</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== REALISTIC SIDE BALLOONS LAYER ==================== -->
+    <div id="sideBalloonsLayer" class="hidden fixed inset-0 z-20 pointer-events-none overflow-hidden">
+      <!-- Left Balloons -->
+      <div id="bNode-0" class="balloon-node pointer-events-auto absolute left-2 sm:left-6 top-[16%]" style="--dur:4.1s; --delay:0s;" onclick="popSingleBalloon(0)">
+        <svg width="66" height="90" viewBox="0 0 68 92">
+          <defs><radialGradient id="gradB0" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#fda4af"/><stop offset="60%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#881337"/></radialGradient></defs>
+          <path d="M34 68 Q36 80 31 92" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" fill="none"/>
+          <ellipse cx="34" cy="34" rx="28" ry="33" fill="url(#gradB0)"/>
+          <ellipse cx="24" cy="22" rx="6" ry="11" fill="rgba(255,255,255,0.38)" transform="rotate(-25 24 22)"/>
+        </svg>
+      </div>
+      <div id="bNode-1" class="balloon-node pointer-events-auto absolute left-3 sm:left-10 top-[42%]" style="--dur:3.7s; --delay:0.5s;" onclick="popSingleBalloon(1)">
+        <svg width="62" height="86" viewBox="0 0 68 92">
+          <defs><radialGradient id="gradB1" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#fde68a"/><stop offset="60%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#78350f"/></radialGradient></defs>
+          <path d="M34 68 Q30 80 35 92" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" fill="none"/>
+          <ellipse cx="34" cy="34" rx="28" ry="33" fill="url(#gradB1)"/>
+          <ellipse cx="24" cy="22" rx="6" ry="11" fill="rgba(255,255,255,0.38)" transform="rotate(-25 24 22)"/>
+        </svg>
+      </div>
+      <div id="bNode-2" class="balloon-node pointer-events-auto absolute left-1 sm:left-5 top-[65%]" style="--dur:4.5s; --delay:1s;" onclick="popSingleBalloon(2)">
+        <svg width="60" height="84" viewBox="0 0 68 92">
+          <defs><radialGradient id="gradB2" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#d8b4fe"/><stop offset="60%" stop-color="#9333ea"/><stop offset="100%" stop-color="#4c1d95"/></radialGradient></defs>
+          <path d="M34 68 Q37 80 32 92" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" fill="none"/>
+          <ellipse cx="34" cy="34" rx="28" ry="33" fill="url(#gradB2)"/>
+          <ellipse cx="24" cy="22" rx="6" ry="11" fill="rgba(255,255,255,0.38)" transform="rotate(-25 24 22)"/>
+        </svg>
+      </div>
+
+      <!-- Right Balloons -->
+      <div id="bNode-3" class="balloon-node pointer-events-auto absolute right-2 sm:right-6 top-[16%]" style="--dur:4.0s; --delay:0.3s;" onclick="popSingleBalloon(3)">
+        <svg width="66" height="90" viewBox="0 0 68 92">
+          <defs><radialGradient id="gradB3" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#93c5fd"/><stop offset="60%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></radialGradient></defs>
+          <path d="M34 68 Q31 80 35 92" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" fill="none"/>
+          <ellipse cx="34" cy="34" rx="28" ry="33" fill="url(#gradB3)"/>
+          <ellipse cx="24" cy="22" rx="6" ry="11" fill="rgba(255,255,255,0.38)" transform="rotate(-25 24 22)"/>
+        </svg>
+      </div>
+      <div id="bNode-4" class="balloon-node pointer-events-auto absolute right-3 sm:right-10 top-[42%]" style="--dur:4.4s; --delay:0.8s;" onclick="popSingleBalloon(4)">
+        <svg width="62" height="86" viewBox="0 0 68 92">
+          <defs><radialGradient id="gradB4" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#f9a8d4"/><stop offset="60%" stop-color="#db2777"/><stop offset="100%" stop-color="#831843"/></radialGradient></defs>
+          <path d="M34 68 Q36 80 31 92" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" fill="none"/>
+          <ellipse cx="34" cy="34" rx="28" ry="33" fill="url(#gradB4)"/>
+          <ellipse cx="24" cy="22" rx="6" ry="11" fill="rgba(255,255,255,0.38)" transform="rotate(-25 24 22)"/>
+        </svg>
+      </div>
+      <div id="bNode-5" class="balloon-node pointer-events-auto absolute right-1 sm:right-5 top-[65%]" style="--dur:3.9s; --delay:1.2s;" onclick="popSingleBalloon(5)">
+        <svg width="60" height="84" viewBox="0 0 68 92">
+          <defs><radialGradient id="gradB5" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="60%" stop-color="#10b981"/><stop offset="100%" stop-color="#065f46"/></radialGradient></defs>
+          <path d="M34 68 Q30 80 34 92" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" fill="none"/>
+          <ellipse cx="34" cy="34" rx="28" ry="33" fill="url(#gradB5)"/>
+          <ellipse cx="24" cy="22" rx="6" ry="11" fill="rgba(255,255,255,0.38)" transform="rotate(-25 24 22)"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ==================== OCCASION & CAKE CUTTER MODAL ==================== -->
+    <div id="occasionModal" class="hidden fixed inset-x-0 bottom-24 z-30 flex justify-center px-4">
+      <div class="glass-panel w-full max-w-md rounded-3xl p-5 border border-rose-400/30">
+        <!-- Step 1: Select Occasion (3 Options) -->
+        <div id="stepOccasionList">
+          <div class="flex items-center justify-between mb-3.5">
+            <h3 class="text-sm font-extrabold text-rose-200 flex items-center gap-2">
+              <i data-lucide="cake" class="w-4 h-4 text-amber-300"></i>
+              <span>Occasion Chunein</span>
+            </h3>
+            <button onclick="closeOccasionModal()" class="text-slate-400 hover:text-white p-1 transition">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button onclick="chooseOccasion('birthday')" class="p-3.5 rounded-2xl bg-white/[0.05] hover:bg-rose-500/25 border border-white/10 hover:border-rose-400 transition flex flex-col items-center gap-2">
+              <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center">
+                <i data-lucide="cake" class="w-5 h-5"></i>
+              </div>
+              <span class="text-xs font-bold">Birthday</span>
+            </button>
+            <button onclick="chooseOccasion('anniversary')" class="p-3.5 rounded-2xl bg-white/[0.05] hover:bg-amber-500/25 border border-white/10 hover:border-amber-400 transition flex flex-col items-center gap-2">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center">
+                <i data-lucide="gem" class="w-5 h-5"></i>
+              </div>
+              <span class="text-xs font-bold">Anniversary</span>
+            </button>
+            <button onclick="openCustomProgramBox()" class="p-3.5 rounded-2xl bg-white/[0.05] hover:bg-purple-500/25 border border-white/10 hover:border-purple-400 transition flex flex-col items-center gap-2">
+              <div class="w-9 h-9 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center">
+                <i data-lucide="party-popper" class="w-5 h-5"></i>
+              </div>
+              <span class="text-xs font-bold text-center">Special Program</span>
+            </button>
+          </div>
+
+          <div id="customProgramInputWrap" class="hidden mt-3.5 pt-3.5 border-t border-white/10 flex gap-2">
+            <input id="customProgramText" type="text" maxlength="20" placeholder="e.g., Special Night, Success..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400" />
+            <button onclick="startCustomProgram()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-xs font-bold text-white shadow-md">
+              Start
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2 (Birthday Only): Choose Who Cuts the Cake -->
+        <div id="stepCutterSelect" class="hidden">
+          <h3 class="text-sm font-extrabold text-amber-200 mb-1">Kiska Birthday Hai? (Cake Kaun Katega?)</h3>
+          <p class="text-[11px] text-slate-300 mb-3.5">Cake katne wale par Royal Crown filter lagega aur unka camera bada ho jayega.</p>
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="launchBirthday('local')" class="p-3.5 rounded-2xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 transition text-center">
+              <div id="pickLocalCutterName" class="text-sm font-bold text-white truncate">Main Katunga</div>
+              <div class="text-[10px] text-rose-200 mt-0.5">Crown Filter + Badi Screen</div>
+            </button>
+            <button onclick="launchBirthday('remote')" class="p-3.5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 transition text-center">
+              <div id="pickRemoteCutterName" class="text-sm font-bold text-white truncate">Partner Katega</div>
+              <div class="text-[10px] text-amber-200 mt-0.5">Crown Filter + Badi Screen</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MUSICIAN STAGE (PIANIST FOR BIRTHDAY / GUITARIST FOR OTHERS) ==================== -->
+    <div id="musicianStage" class="hidden fixed left-3 sm:left-8 bottom-24 z-30 pointer-events-auto">
+      <div class="glass-panel rounded-3xl p-3 border border-amber-400/40 flex flex-col items-center shadow-2xl">
+        <div class="relative w-32 h-36 sm:w-36 sm:h-40 flex items-end justify-center">
+          <!-- Floating Music Notes -->
+          <svg class="music-note-1 absolute top-2 right-4 w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+          </svg>
+          <svg class="music-note-2 absolute top-6 right-1 w-3.5 h-3.5 text-rose-300" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+          </svg>
+          <svg class="music-note-3 absolute top-3 left-4 w-3.5 h-3.5 text-amber-200" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+          </svg>
+
+          <!-- 1) BIRTHDAY PIANIST CHARACTER (GRAND PIANO) -->
+          <svg id="pianistSvg" viewBox="0 0 165 175" class="hidden w-full h-full musician-sway overflow-visible">
+            <ellipse cx="82" cy="162" rx="58" ry="8" fill="rgba(251, 191, 36, 0.28)"/>
+            <!-- Pianist Stool & Legs -->
+            <rect x="34" y="122" width="22" height="6" rx="2" fill="#78350f"/>
+            <rect x="42" y="128" width="6" height="32" fill="#451a03"/>
+            <rect x="46" y="126" width="12" height="32" rx="4" fill="#1e1b4b"/>
+            <!-- Pianist Torso (Tuxedo) -->
+            <path d="M32 76 Q46 70 60 76 L62 124 L30 124 Z" fill="#0f172a"/>
+            <path d="M43 76 L46 96 L49 76 Z" fill="#ffffff"/>
+            <!-- Head -->
+            <circle cx="46" cy="52" r="15" fill="#fed7aa"/>
+            <path d="M31 48 Q33 32 48 34 Q61 34 61 48 Q53 40 45 41 Q37 42 31 48 Z" fill="#18181b"/>
+            <circle cx="51" cy="51" r="1.6" fill="#18181b"/>
+            <path d="M48 57 Q52 60 55 56" stroke="#9a3412" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <!-- Grand Piano Body -->
+            <path d="M68 82 Q115 62 148 88 L148 118 L68 118 Z" fill="#18181b" stroke="#fbbf24" stroke-width="1.5"/>
+            <rect x="64" y="112" width="86" height="8" rx="2" fill="#f8fafc"/>
+            <!-- Piano Legs -->
+            <rect x="74" y="120" width="6" height="40" fill="#18181b"/>
+            <rect x="136" y="120" width="6" height="40" fill="#18181b"/>
+            <!-- Animated Playing Hands on Piano Keys -->
+            <g class="piano-hands-anim">
+              <path d="M52 86 L74 111" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>
+              <circle cx="75" cy="112" r="5" fill="#fed7aa"/>
+            </g>
+          </svg>
+
+          <!-- 2) ANNIVERSARY & SPECIAL PROGRAM GUITARIST CHARACTER -->
+          <svg id="guitaristSvg" viewBox="0 0 160 175" class="hidden w-full h-full musician-sway overflow-visible">
+            <ellipse cx="80" cy="162" rx="52" ry="8" fill="rgba(251, 191, 36, 0.28)"/>
+            <rect x="64" y="118" width="12" height="42" rx="6" fill="#1e1b4b"/>
+            <rect x="84" y="118" width="12" height="42" rx="6" fill="#1e1b4b"/>
+            <path d="M54 68 Q80 60 106 68 L110 122 L50 122 Z" fill="#be123c"/>
+            <path d="M74 66 L80 96 L86 66 Z" fill="#fef3c7"/>
+            <circle cx="80" cy="40" r="18" fill="#fed7aa"/>
+            <path d="M62 36 Q64 16 84 18 Q100 18 98 36 Q90 26 78 27 Q68 28 62 36 Z" fill="#18181b"/>
+            <circle cx="74" cy="39" r="1.8" fill="#18181b"/>
+            <circle cx="86" cy="39" r="1.8" fill="#18181b"/>
+            <path d="M75 46 Q80 51 85 46" stroke="#9a3412" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <rect x="26" y="78" width="68" height="7" rx="2" transform="rotate(-24 26 78)" fill="#78350f"/>
+            <rect x="16" y="81" width="12" height="10" rx="2" transform="rotate(-24 16 81)" fill="#451a03"/>
+            <ellipse cx="94" cy="96" rx="22" ry="18" transform="rotate(-20 94 96)" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+            <ellipse cx="75" cy="103" rx="16" ry="13" transform="rotate(-20 75 103)" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+            <circle cx="84" cy="100" r="6.5" fill="#451a03" stroke="#fef08a" stroke-width="1.2"/>
+            <circle cx="48" cy="76" r="6" fill="#fed7aa"/>
+            <g class="strum-arm">
+              <path d="M104 74 Q112 88 94 98" stroke="#be123c" stroke-width="9" stroke-linecap="round" fill="none"/>
+              <circle cx="94" cy="98" r="6" fill="#fed7aa"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="flex items-center gap-2 mt-1">
+          <span class="text-[11px] font-bold text-amber-200 flex items-center gap-1">
+            <i data-lucide="music" class="w-3 h-3 text-amber-300"></i>
+            <span id="musicianStageLabel">Live Music</span>
+          </span>
+          <button id="toggleMusicAudioBtn" onclick="toggleLiveMusicMute()" class="px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] font-bold text-white transition">
+            Mute
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CENTER CAKE, MOMBATTI & KNIFE ARENA ==================== -->
+    <div id="cakeArena" class="hidden fixed inset-x-0 bottom-24 z-30 flex flex-col items-center pointer-events-none px-4">
+
+      <!-- Realistic Layered Cake + Glowing Mombatti + Silver Knife -->
+      <div id="cakeStageBox" class="relative w-64 sm:w-72 h-52 flex items-end justify-center mb-1.5">
+
+        <!-- Silver Knife -->
+        <div id="silverKnifeEl" class="hidden knife-ready absolute -top-2 right-5 z-30 w-28 drop-shadow-2xl">
+          <svg viewBox="0 0 140 60" class="w-full">
+            <path d="M10 35 L95 25 L95 42 Q50 45 10 35 Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+            <rect x="95" y="24" width="38" height="16" rx="6" fill="#881337" stroke="#4c0519" stroke-width="1.5"/>
+            <circle cx="106" cy="32" r="2" fill="#fbbf24"/>
+            <circle cx="122" cy="32" r="2" fill="#fbbf24"/>
+          </svg>
+        </div>
+
+        <!-- Glowing Mombatti (Candle) -->
+        <div id="mombattiWrapper" class="absolute top-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
+          <div id="mombattiFlameEl" class="mombatti-flame"></div>
+          <div id="mombattiSmokeEl" class="hidden mombatti-smoke"></div>
+          <div class="w-3.5 h-11 rounded-t-sm bg-gradient-to-b from-amber-100 via-rose-400 to-rose-600 border border-white/40 shadow-lg"></div>
+        </div>
+
+        <!-- 2-Tier Cake SVG -->
+        <svg viewBox="0 0 280 175" class="w-full h-44 overflow-visible drop-shadow-2xl">
+          <ellipse cx="140" cy="162" rx="132" ry="12" fill="#d97706"/>
+          <ellipse cx="140" cy="158" rx="118" ry="8" fill="#fef3c7"/>
+
+          <!-- Inner Sponge Reveal on Slice -->
+          <g class="cake-inner-sponge">
+            <rect x="124" y="64" width="32" height="90" rx="4" fill="#fde68a"/>
+            <rect x="124" y="88" width="32" height="8" fill="#f43f5e"/>
+            <rect x="124" y="122" width="32" height="8" fill="#f43f5e"/>
+          </g>
+
+          <!-- Left Half -->
+          <g class="cake-half-l">
+            <path d="M44 96 L140 96 L140 155 L44 155 Q36 155 36 147 L36 104 Q36 96 44 96 Z" fill="#881337"/>
+            <path d="M44 96 L140 96 L140 116 Q124 126 110 114 Q95 127 80 114 Q62 126 44 114 Z" fill="#fbcfe8"/>
+            <path d="M62 60 L140 60 L140 96 L62 96 Z" fill="#be123c"/>
+            <path d="M62 60 L140 60 L140 77 Q122 86 106 75 Q86 87 62 75 Z" fill="#fef08a"/>
+          </g>
+
+          <!-- Right Half -->
+          <g class="cake-half-r">
+            <path d="M140 96 L236 96 Q244 96 244 104 L244 147 Q244 155 236 155 L140 155 Z" fill="#701a75"/>
+            <path d="M140 96 L236 96 L236 114 Q218 126 200 114 Q185 127 170 114 Q156 126 140 116 Z" fill="#f9a8d4"/>
+            <path d="M140 60 L218 60 L218 96 L140 96 Z" fill="#9d174d"/>
+            <path d="M140 60 L218 60 L218 75 Q194 87 174 75 Q158 86 140 77 Z" fill="#fde047"/>
+          </g>
+
+          <!-- Cake Message Plaque -->
+          <rect x="62" y="120" width="156" height="25" rx="12" fill="rgba(11, 6, 18, 0.88)" stroke="#fbbf24" stroke-width="1.3"/>
+          <text id="cakePlaqueText" x="140" y="136" text-anchor="middle" fill="#fef08a" font-size="11.5" font-weight="800">
+            Happy Birthday!
+          </text>
+        </svg>
+      </div>
+
+      <!-- Interactive Step Controls Card -->
+      <div class="glass-panel pointer-events-auto w-full max-w-sm rounded-3xl p-4 text-center border border-rose-400/35">
+
+        <!-- STEP 1: BLOW MOMBATTI (3 SEC HOLD) -->
+        <div id="ctrlStepCandle">
+          <p class="text-xs font-extrabold text-amber-300 mb-1 flex items-center justify-center gap-1.5">
+            <i data-lucide="flame" class="w-4 h-4 text-amber-400"></i>
+            <span>Step 1: Pehle Mombatti Bujhayein</span>
+          </p>
+          <p class="text-[11px] text-slate-300 mb-3">3 second hold karke phoonk maarein</p>
+          <button
+            onmousedown="beginHold('candle')" onmouseup="cancelHold('candle')" onmouseleave="cancelHold('candle')"
+            ontouchstart="beginHold('candle')" ontouchend="cancelHold('candle')"
+            class="relative w-full py-3 rounded-2xl font-bold text-xs tracking-wide bg-gradient-to-r from-amber-500 to-rose-500 text-white overflow-hidden shadow-lg active:scale-95 transition">
+            <div id="barCandle" class="absolute inset-y-0 left-0 bg-white/35 w-0"></div>
+            <span class="relative z-10 flex items-center justify-center gap-2">
+              <i data-lucide="wind" class="w-4 h-4"></i>
+              <span>Hold 3s to Blow Mombatti</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- STEP 2 (BIRTHDAY ONLY): NON-CUTTER PARTNER CHOICE -->
+        <div id="ctrlStepPartnerChoice" class="hidden">
+          <p class="text-xs font-extrabold text-rose-200 mb-1 flex items-center justify-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-rose-300"></i>
+            <span>Step 2: Celebration Action Chunein</span>
+          </p>
+          <p id="partnerChoiceHint" class="text-[11px] text-slate-300 mb-3">Balloon phodein ya cake katne ke liye knife laayein?</p>
+          <div id="partnerChoiceBtns" class="grid grid-cols-2 gap-2.5">
+            <button onclick="popAllBalloonsAction()" class="py-2.5 px-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs shadow flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+              <span>Balloon Phodein</span>
+            </button>
+            <button onclick="bringKnifeAction()" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="utensils" class="w-3.5 h-3.5"></i>
+              <span>Cake Katwayein</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: CUT CAKE (3 SEC HOLD — SINGLE OR JOINT) -->
+        <div id="ctrlStepCutCake" class="hidden">
+          <p id="cutHeadingText" class="text-xs font-extrabold text-amber-300 mb-1">Step 3: Cake Katne ke liye 3s Hold Karein</p>
+          <p id="cutSubText" class="text-[11px] text-slate-300 mb-2.5">Tap karke 3 second pakde rakhein</p>
+
+          <div id="jointHoldBadges" class="hidden flex items-center justify-center gap-2.5 mb-2.5 text-[11px]">
+            <span id="badgeSelfHold" class="px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300">You: Waiting</span>
+            <span id="badgePartnerHold" class="px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300">Partner: Waiting</span>
+          </div>
+
+          <button id="btnCutHold"
+            onmousedown="beginHold('cut')" onmouseup="cancelHold('cut')" onmouseleave="cancelHold('cut')"
+            ontouchstart="beginHold('cut')" ontouchend="cancelHold('cut')"
+            class="relative w-full py-3 rounded-2xl font-bold text-xs tracking-wide bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white overflow-hidden shadow-lg active:scale-95 transition">
+            <div id="barCut" class="absolute inset-y-0 left-0 bg-white/35 w-0"></div>
+            <span class="relative z-10 flex items-center justify-center gap-2">
+              <i data-lucide="utensils" class="w-4 h-4"></i>
+              <span>Hold 3s to Cut Cake</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- STEP 4: CELEBRATION COMPLETE -->
+        <div id="ctrlStepDone" class="hidden">
+          <p class="text-sm font-extrabold text-amber-300 flex items-center justify-center gap-1.5">
+            <i data-lucide="party-popper" class="w-4 h-4 text-amber-300"></i>
+            <span>Celebration Complete! Cake Kat Gaya</span>
+          </p>
+          <p id="doneSubMsg" class="text-[11px] text-slate-300 mt-1 mb-3">Live music ke saath celebration enjoy karein!</p>
+          <div class="flex items-center justify-center gap-2">
+            <button onclick="captureCelebrationSnapshot()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 transition">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span>Save Photo</span>
+            </button>
+            <button onclick="resetCakeStageOnly(true)" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition">
+              Naya Cake Cut Karein
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== BOTTOM CALL CONTROLS BAR ==================== -->
+    <nav class="relative z-40 pb-4 pt-2 flex justify-center px-3">
+      <div class="glass-panel px-4 py-2.5 rounded-full flex items-center gap-3 sm:gap-4">
+        <button id="micToggleBtn" onclick="toggleMic()" title="Mute / Unmute"
+          class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+          <i id="micVectorIcon" data-lucide="mic" class="w-5 h-5"></i>
+        </button>
+
+        <button id="camToggleBtn" onclick="toggleCam()" title="Camera On / Off"
+          class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+          <i id="camVectorIcon" data-lucide="video" class="w-5 h-5"></i>
+        </button>
+
+        <button onclick="openOccasionModal()"
+          class="px-4 h-11 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 hover:brightness-110 flex items-center gap-2 text-white font-extrabold text-xs tracking-wide shadow-lg shadow-rose-500/30 transition">
+          <i data-lucide="cake" class="w-4 h-4 stroke-[2.2]"></i>
+          <span>Cut Cake</span>
+        </button>
+
+        <button onclick="toggleChatPanel()" title="Live Chat"
+          class="relative w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+          <i data-lucide="message-circle" class="w-5 h-5"></i>
+          <span id="unreadChatCount" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">
+            1
+          </span>
+        </button>
+
+        <button onclick="endCallAndResetAll()" title="End Call"
+          class="w-12 h-11 rounded-full bg-red-600 hover:bg-red-500 flex items-center justify-center text-white shadow-lg shadow-red-600/35 transition">
+          <i data-lucide="phone-off" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ==================== REAL-TIME LIVE CHAT DRAWER ==================== -->
+    <aside id="liveChatPanel" class="hidden fixed inset-x-0 bottom-0 sm:inset-x-auto sm:right-5 sm:bottom-20 z-50 w-full sm:w-96 h-[60dvh] sm:h-[450px] glass-panel rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden border border-white/20">
+      <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between bg-white/[0.04]">
+        <div class="flex items-center gap-2">
+          <i data-lucide="messages-square" class="w-4 h-4 text-rose-300"></i>
+          <h4 class="text-xs font-extrabold text-rose-100 tracking-wide">LoveDilSe Live Chat</h4>
+        </div>
+        <button onclick="closeChatPanel()" class="text-slate-300 hover:text-white p-1 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="chatScrollBox" class="flex-1 overflow-y-auto p-4 space-y-2.5 text-xs">
+        <div class="text-center text-[11px] text-slate-400 py-1">
+          Is room ke chats private hain. Call end hote hi sab reset ho jayega.
+        </div>
+      </div>
+
+      <div class="p-3 border-t border-white/10 flex gap-2 bg-black/25">
+        <input id="chatTextInput" type="text" maxlength="160" placeholder="Apna message likhein..."
+          onkeydown="if(event.key==='Enter'){event.preventDefault(); sendLiveChat();}"
+          class="flex-1 bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-rose-400" />
+        <button onclick="sendLiveChat()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md">
+          <span>Send</span>
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </aside>
+  </section>
+
+  <script>
+    if (window.lucide) lucide.createIcons();
+
+    // =========================================================
+    // ISOLATED ROOM STATE (PER SECRET ROOM CODE)
+    // =========================================================
+    const app = {
+      userName: '',
+      roomCode: '',
+      role: 'host',
+      partnerName: 'Partner',
+      isConnected: false,
+      soloTestMode: false,
+      localStream: null,
+      peer: null,
+      conn: null,
+      mediaCall: null,
+      bc: null,
+      micEnabled: true,
+      camEnabled: true,
+      chatOpen: false,
+      unreadMsgs: 0,
+      toastTimer: null,
+      occasion: null,
+      bannerTitle: '',
+      cutterRole: null,
+      step: 'idle',
+      selfHolding: false,
+      partnerHolding: false,
+      holdInterval: null,
+      holdPct: 0,
+      musicLoopTimer: null,
+      musicMuted: false
+    };
+
+    // =========================================================
+    // SOUND, PIANO & GUITAR SYNTHESIZER
+    // =========================================================
+    const sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function beep(freq, type, dur, vol = 0.16) {
+      try {
+        if (sfxCtx.state === 'suspended') sfxCtx.resume();
+        const o = sfxCtx.createOscillator();
+        const g = sfxCtx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, sfxCtx.currentTime);
+        g.gain.setValueAtTime(vol, sfxCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, sfxCtx.currentTime + dur);
+        o.connect(g);
+        g.connect(sfxCtx.destination);
+        o.start();
+        o.stop(sfxCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    // Grand Piano Note Synthesizer (Happy Birthday Melody)
+    function playPianoNote(freq, delaySec, durSec) {
+      if (app.musicMuted) return;
+      try {
+        if (sfxCtx.state === 'suspended') sfxCtx.resume();
+        const t = sfxCtx.currentTime + delaySec;
+        const osc1 = sfxCtx.createOscillator();
+        const osc2 = sfxCtx.createOscillator();
+        const gain = sfxCtx.createGain();
+
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, t);
+
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq * 2, t);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.18, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + durSec);
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(sfxCtx.destination);
+
+        osc1.start(t);
+        osc2.start(t);
+        osc1.stop(t + durSec + 0.05);
+        osc2.stop(t + durSec + 0.05);
+      } catch (e) {}
+    }
+
+    // Acoustic Guitar String Synthesizer
+    function pluckGuitarString(freq, delaySec = 0) {
+      if (app.musicMuted) return;
+      try {
+        if (sfxCtx.state === 'suspended') sfxCtx.resume();
+        const startTime = sfxCtx.currentTime + delaySec;
+        const osc = sfxCtx.createOscillator();
+        const subOsc = sfxCtx.createOscillator();
+        const filter = sfxCtx.createBiquadFilter();
+        const gain = sfxCtx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, startTime);
+        subOsc.type = 'sine';
+        subOsc.frequency.setValueAtTime(freq * 2, startTime);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1600, startTime);
+        filter.frequency.exponentialRampToValueAtTime(320, startTime + 1.1);
+
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.linearRampToValueAtTime(0.14, startTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, startTime + 1.25);
+
+        osc.connect(filter);
+        subOsc.connect(filter);
+        filter.connect(gain);
+        gain.connect(sfxCtx.destination);
+
+        osc.start(startTime);
+        subOsc.start(startTime);
+        osc.stop(startTime + 1.3);
+        subOsc.stop(startTime + 1.3);
+      } catch (e) {}
+    }
+
+    function startMusicianPerformance(type) {
+      stopMusicianPerformance();
+      app.musicMuted = false;
+      document.getElementById('toggleMusicAudioBtn').textContent = 'Mute';
+      document.getElementById('musicianStage').classList.remove('hidden');
+
+      if (type === 'piano') {
+        document.getElementById('pianistSvg').classList.remove('hidden');
+        document.getElementById('guitaristSvg').classList.add('hidden');
+        document.getElementById('musicianStageLabel').textContent = 'Live Piano';
+
+        // Full "Happy Birthday to You" Piano Melody Loop
+        const song = [
+          { f: 261.63, t: 0.0, d: 0.35 }, { f: 261.63, t: 0.35, d: 0.25 },
+          { f: 293.66, t: 0.65, d: 0.65 }, { f: 261.63, t: 1.35, d: 0.65 },
+          { f: 349.23, t: 2.05, d: 0.65 }, { f: 329.63, t: 2.75, d: 1.15 },
+
+          { f: 261.63, t: 4.1, d: 0.35 }, { f: 261.63, t: 4.45, d: 0.25 },
+          { f: 293.66, t: 4.75, d: 0.65 }, { f: 261.63, t: 5.45, d: 0.65 },
+          { f: 392.00, t: 6.15, d: 0.65 }, { f: 349.23, t: 6.85, d: 1.15 },
+
+          { f: 261.63, t: 8.2, d: 0.35 }, { f: 261.63, t: 8.55, d: 0.25 },
+          { f: 523.25, t: 8.85, d: 0.65 }, { f: 440.00, t: 9.55, d: 0.65 },
+          { f: 349.23, t: 10.25, d: 0.65 }, { f: 329.63, t: 10.95, d: 0.65 }, { f: 293.66, t: 11.65, d: 1.1 },
+
+          { f: 466.16, t: 12.9, d: 0.35 }, { f: 466.16, t: 13.25, d: 0.25 },
+          { f: 440.00, t: 13.55, d: 0.65 }, { f: 349.23, t: 14.25, d: 0.65 },
+          { f: 392.00, t: 14.95, d: 0.65 }, { f: 349.23, t: 15.65, d: 1.3 }
+        ];
+
+        const playBirthdaySong = () => {
+          song.forEach(n => playPianoNote(n.f, n.t, n.d));
+        };
+        playBirthdaySong();
+        app.musicLoopTimer = setInterval(playBirthdaySong, 17400);
+      } else {
+        document.getElementById('guitaristSvg').classList.remove('hidden');
+        document.getElementById('pianistSvg').classList.add('hidden');
+        document.getElementById('musicianStageLabel').textContent = 'Live Guitar';
+
+        const chords = [
+          [261.63, 329.63, 392.00, 523.25],
+          [196.00, 246.94, 293.66, 392.00],
+          [220.00, 261.63, 329.63, 440.00],
+          [174.61, 220.00, 261.63, 349.23]
+        ];
+        let barIdx = 0;
+        const playBar = () => {
+          const notes = chords[barIdx % chords.length];
+          notes.forEach((freq, idx) => pluckGuitarString(freq, idx * 0.24));
+          barIdx++;
+        };
+        playBar();
+        app.musicLoopTimer = setInterval(playBar, 1250);
+      }
+    }
+
+    function stopMusicianPerformance() {
+      if (app.musicLoopTimer) {
+        clearInterval(app.musicLoopTimer);
+        app.musicLoopTimer = null;
+      }
+      document.getElementById('musicianStage').classList.add('hidden');
+    }
+
+    function toggleLiveMusicMute() {
+      app.musicMuted = !app.musicMuted;
+      document.getElementById('toggleMusicAudioBtn').textContent = app.musicMuted ? 'Unmute' : 'Mute';
+    }
+
+    // =========================================================
+    // UNIVERSAL MEMORY SNAPSHOT CAPTURE (WORKS IN ALL MODES)
+    // =========================================================
+    function captureCelebrationSnapshot() {
+      // Trigger Camera Shutter Sound & Flash
+      beep(880, 'sine', 0.08, 0.2);
+      const flash = document.getElementById('snapshotFlashLayer');
+      flash.classList.remove('hidden', 'flash-overlay');
+      void flash.offsetWidth;
+      flash.classList.add('flash-overlay');
+      setTimeout(() => flash.classList.add('hidden'), 460);
+
+      // Build High-Res Memory Collage Canvas
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+
+      // Deep Plum-Rose Luxury Background
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+      bg.addColorStop(0, '#2a0e3d');
+      bg.addColorStop(0.55, '#120822');
+      bg.addColorStop(1, '#07030d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      // Decorative Gold Border
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(28, 28, 1024, 1294);
+
+      // Top Title Banner
+      ctx.fillStyle = '#fef08a';
+      ctx.font = 'bold 46px sans-serif';
+      ctx.textAlign = 'center';
+      const occasionHeading = app.bannerTitle || 'LoveDilSe Celebration';
+      ctx.fillText(occasionHeading, 540, 105);
+
+      ctx.fillStyle = '#fda4af';
+      ctx.font = '600 24px sans-serif';
+      ctx.fillText(`Room #${app.roomCode}  •  ${new Date().toLocaleDateString()}`, 540, 148);
+
+      // Draw Both Video Feeds Side-by-Side
+      const lVid = document.getElementById('localVideoEl');
+      const rVid = document.getElementById('remoteVideoEl');
+
+      drawVideoCard(ctx, lVid, app.userName, 65, 195, 455, 620, true, app.occasion === 'birthday' && app.cutterRole === 'local');
+      drawVideoCard(ctx, rVid, app.partnerName, 560, 195, 455, 620, false, app.occasion === 'birthday' && app.cutterRole === 'remote');
+
+      // Bottom Memory Footer Card
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+      ctx.beginPath();
+      ctx.roundRect(65, 860, 950, 390, 32);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 38px sans-serif';
+      ctx.fillText(`${app.userName}  &  ${app.partnerName}`, 540, 960);
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '600 28px sans-serif';
+      ctx.fillText(app.occasion ? `${app.occasion.toUpperCase()} MEMORY` : 'LIVE VIDEO CALL MEMORY', 540, 1025);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '500 22px sans-serif';
+      ctx.fillText('Captured live on LoveDilSe', 540, 1185);
+
+      // Trigger Automatic Download
+      const link = document.createElement('a');
+      link.download = `LoveDilSe_${app.roomCode}_${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function drawVideoCard(ctx, videoEl, label, x, y, w, h, mirror, hasCrown) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 28);
+      ctx.clip();
+
+      if (videoEl && videoEl.readyState >= 2 && !videoEl.classList.contains('hidden')) {
+        if (mirror) {
+          ctx.translate(x + w, y);
+          ctx.scale(-1, 1);
+          ctx.drawImage(videoEl, 0, 0, w, h);
+        } else {
+          ctx.drawImage(videoEl, x, y, w, h);
+        }
+      } else {
+        ctx.fillStyle = '#1e1035';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(x + w / 2, y + h / 2 - 20, 64, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 54px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText((label || 'U').charAt(0).toUpperCase(), x + w / 2, y + h / 2);
+      }
+      ctx.restore();
+
+      // Golden Crown Badge on Snapshot if Birthday Star
+      if (hasCrown) {
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 28);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.roundRect(x + w / 2 - 95, y + 18, 190, 36, 18);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('BIRTHDAY STAR', x + w / 2, y + 42);
+      }
+
+      // Name Pill at bottom of card
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+      ctx.beginPath();
+      ctx.roundRect(x + 20, y + h - 62, w - 40, 44, 22);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x + w / 2, y + h - 32);
+    }
+
+    // =========================================================
+    // LOBBY & ISOLATED SERVER ROOM CONNECTION
+    // =========================================================
+    document.getElementById('genRoomCodeBtn').addEventListener('click', () => {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('roomCodeInput').value = `DILSE${rand}`;
+    });
+
+    document.getElementById('entryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('userNameInput').value.trim();
+      const code = document.getElementById('roomCodeInput').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const err = document.getElementById('lobbyErrMsg');
+
+      if (!name || code.length < 3) {
+        err.textContent = 'Apna naam aur kam se kam 3-character Secret Room Code daalein.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+
+      app.userName = name;
+      app.roomCode = code;
+      app.soloTestMode = document.getElementById('testPartnerToggle').checked;
+
+      document.getElementById('topMsgToast').classList.add('hidden');
+      document.getElementById('displayRoomCode').textContent = app.roomCode;
+      document.getElementById('localBadgeName').textContent = `${app.userName} (You)`;
+      document.getElementById('localAvatarLetter').textContent = app.userName.charAt(0).toUpperCase();
+      document.getElementById('pickLocalCutterName').textContent = `${app.userName} (You)`;
+
+      document.getElementById('lobbyScreen').classList.add('hidden');
+      document.getElementById('roomScreen').classList.remove('hidden');
+
+      await startLocalCamera();
+      initIsolatedRoomChannel();
+
+      if (app.soloTestMode) {
+        onPartnerConnected('Aarav (Preview)');
+      } else {
+        document.getElementById('partnerOnlineLabel').textContent = 'Waiting for partner...';
+      }
+    });
+
+    async function startLocalCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        app.localStream = stream;
+        const vid = document.getElementById('localVideoEl');
+        vid.srcObject = stream;
+        vid.classList.remove('hidden');
+        document.getElementById('localFallbackAvatar').classList.add('hidden');
+      } catch (err) {
+        app.camEnabled = false;
+        document.getElementById('localVideoEl').classList.add('hidden');
+        document.getElementById('localFallbackAvatar').classList.remove('hidden');
+      }
+    }
+
+    function initIsolatedRoomChannel() {
+      const hostId = `lovedilse-srv-${app.roomCode}-host`;
+      const guestId = `lovedilse-srv-${app.roomCode}-guest`;
+
+      if (app.bc) app.bc.close();
+      app.bc = new BroadcastChannel(`lovedilse_room_${app.roomCode}`);
+      app.bc.onmessage = (ev) => {
+        if (ev.data && ev.data.roomCode === app.roomCode) {
+          handleRoomPacket(ev.data);
+        }
+      };
+
+      bootPeerNode(hostId, () => {
+        app.role = 'guest';
+        bootPeerNode(guestId, null, hostId);
+      });
+    }
+
+    function bootPeerNode(peerId, onTaken, targetHostId = null) {
+      if (typeof Peer === 'undefined') return;
+      const peer = new Peer(peerId, { debug: 0 });
+      app.peer = peer;
+
+      peer.on('open', () => {
+        if (targetHostId) {
+          const conn = peer.connect(targetHostId, { reliable: true });
+          wireDataConn(conn);
+          if (app.localStream) {
+            const call = peer.call(targetHostId, app.localStream);
+            wireMediaCall(call);
+          }
+        }
+      });
+
+      peer.on('connection', (conn) => wireDataConn(conn));
+
+      peer.on('call', (call) => {
+        call.answer(app.localStream || undefined);
+        wireMediaCall(call);
+      });
+
+      peer.on('error', (err) => {
+        if (err.type === 'unavailable-id' && onTaken) {
+          peer.destroy();
+          onTaken();
+        }
+      });
+    }
+
+    function wireDataConn(conn) {
+      app.conn = conn;
+      conn.on('open', () => {
+        broadcastRoom({ type: 'JOIN_HELLO', name: app.userName });
+      });
+      conn.on('data', (pkt) => {
+        if (pkt && pkt.roomCode === app.roomCode) {
+          handleRoomPacket(pkt);
+        }
+      });
+      conn.on('close', () => {
+        executeCompleteRoomReset();
+      });
+    }
+
+    function wireMediaCall(call) {
+      app.mediaCall = call;
+      call.on('stream', (remoteStream) => {
+        const rVid = document.getElementById('remoteVideoEl');
+        rVid.srcObject = remoteStream;
+        rVid.classList.remove('hidden');
+        document.getElementById('remoteFallbackAvatar').classList.add('hidden');
+      });
+    }
+
+    function broadcastRoom(payload) {
+      const packet = { ...payload, roomCode: app.roomCode };
+      if (app.conn && app.conn.open) app.conn.send(packet);
+      if (app.bc) app.bc.postMessage(packet);
+    }
+
+    function onPartnerConnected(name) {
+      app.isConnected = true;
+      if (name) app.partnerName = name;
+      document.getElementById('partnerOnlineDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+      document.getElementById('partnerOnlineLabel').textContent = `${app.partnerName} Connected`;
+      document.getElementById('remoteBadgeName').textContent = app.partnerName;
+      document.getElementById('remoteAvatarLetter').textContent = app.partnerName.charAt(0).toUpperCase();
+      document.getElementById('pickRemoteCutterName').textContent = app.partnerName;
+      document.getElementById('remoteStatusHint').textContent = `${app.partnerName} Connected`;
+    }
+
+    function handleRoomPacket(pkt) {
+      switch (pkt.type) {
+        case 'JOIN_HELLO':
+          onPartnerConnected(pkt.name);
+          broadcastRoom({ type: 'JOIN_ACK', name: app.userName });
+          break;
+        case 'JOIN_ACK':
+          onPartnerConnected(pkt.name);
+          break;
+        case 'LIVE_CHAT':
+          renderChatBubble(pkt.sender, pkt.text, false);
+          break;
+        case 'SETUP_OCCASION':
+          const flippedCutter = pkt.cutterRole === 'local' ? 'remote' : (pkt.cutterRole === 'remote' ? 'local' : 'both');
+          applyOccasionLayout(pkt.occasion, pkt.bannerTitle, flippedCutter, false);
+          break;
+        case 'FOCUS_CAM':
+          const flippedTarget = pkt.target === 'local' ? 'remote' : 'local';
+          applyCameraFocus(flippedTarget, false);
+          break;
+        case 'BLOW_CANDLE':
+          finishCandleBlow(false);
+          break;
+        case 'POP_BALLOONS':
+          finishPopAllBalloons(false);
+          break;
+        case 'BRING_KNIFE':
+          finishBringKnife(false);
+          break;
+        case 'JOINT_HOLD':
+          app.partnerHolding = pkt.holding;
+          refreshJointHoldBadges();
+          evaluateJointHold();
+          break;
+        case 'SLICE_CAKE':
+          finishCakeSlice(false);
+          break;
+        case 'RESET_CAKE_ONLY':
+          resetCakeStageOnly(false);
+          break;
+        case 'END_CALL_RESET':
+          executeCompleteRoomReset();
+          break;
+      }
+    }
+
+    // =========================================================
+    // CALL CONTROLS (MUTE, CAMERA, COPY CODE, DRAGGABLE PiP)
+    // =========================================================
+    document.getElementById('copyCodeBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(app.roomCode);
+      const label = document.getElementById('partnerOnlineLabel');
+      const prev = label.textContent;
+      label.textContent = `Code ${app.roomCode} Copied`;
+      setTimeout(() => { label.textContent = prev; }, 2000);
+    });
+
+    function toggleMic() {
+      app.micEnabled = !app.micEnabled;
+      if (app.localStream) app.localStream.getAudioTracks().forEach(t => t.enabled = app.micEnabled);
+      const micIcon = document.getElementById('micVectorIcon');
+      micIcon.setAttribute('data-lucide', app.micEnabled ? 'mic' : 'mic-off');
+      document.getElementById('micToggleBtn').classList.toggle('bg-red-500/80', !app.micEnabled);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleCam() {
+      app.camEnabled = !app.camEnabled;
+      if (app.localStream) app.localStream.getVideoTracks().forEach(t => t.enabled = app.camEnabled);
+      const camIcon = document.getElementById('camVectorIcon');
+      camIcon.setAttribute('data-lucide', app.camEnabled ? 'video' : 'video-off');
+      document.getElementById('camToggleBtn').classList.toggle('bg-red-500/80', !app.camEnabled);
+      document.getElementById('localVideoEl').classList.toggle('hidden', !app.camEnabled);
+      document.getElementById('localFallbackAvatar').classList.toggle('hidden', app.camEnabled);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function makePipDraggable(el) {
+      let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+      el.onpointerdown = (e) => {
+        if (!el.classList.contains('whatsapp-pip')) return;
+        dragging = true;
+        const rect = el.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        el.style.right = 'auto';
+        el.style.bottom = 'auto';
+        el.style.left = origLeft + 'px';
+        el.style.top = origTop + 'px';
+        el.setPointerCapture(e.pointerId);
+      };
+      el.onpointermove = (e) => {
+        if (!dragging) return;
+        el.style.left = Math.max(8, Math.min(window.innerWidth - el.offsetWidth - 8, origLeft + (e.clientX - startX))) + 'px';
+        el.style.top = Math.max(56, Math.min(window.innerHeight - el.offsetHeight - 90, origTop + (e.clientY - startY))) + 'px';
+      };
+      el.onpointerup = () => { dragging = false; };
+    }
+    makePipDraggable(document.getElementById('localCamBox'));
+    makePipDraggable(document.getElementById('remoteCamBox'));
+
+    // =========================================================
+    // OCCASION SELECTION, CROWN FILTER & CAMERA LAYOUT
+    // =========================================================
+    function openOccasionModal() {
+      document.getElementById('occasionModal').classList.remove('hidden');
+      document.getElementById('stepOccasionList').classList.remove('hidden');
+      document.getElementById('stepCutterSelect').classList.add('hidden');
+      document.getElementById('customProgramInputWrap').classList.add('hidden');
+    }
+
+    function closeOccasionModal() {
+      document.getElementById('occasionModal').classList.add('hidden');
+    }
+
+    function chooseOccasion(type) {
+      if (type === 'birthday') {
+        document.getElementById('stepOccasionList').classList.add('hidden');
+        document.getElementById('stepCutterSelect').classList.remove('hidden');
+      } else if (type === 'anniversary') {
+        applyOccasionLayout('anniversary', 'Happy Anniversary', 'both', true);
+      }
+    }
+
+    function openCustomProgramBox() {
+      document.getElementById('customProgramInputWrap').classList.remove('hidden');
+      document.getElementById('customProgramText').focus();
+    }
+
+    function startCustomProgram() {
+      const val = document.getElementById('customProgramText').value.trim() || 'Special Program';
+      applyOccasionLayout('special', val, 'both', true);
+    }
+
+    function launchBirthday(cutterRole) {
+      applyOccasionLayout('birthday', 'Happy Birthday!', cutterRole, true);
+    }
+
+    function applyOccasionLayout(occasion, bannerTitle, cutterRole, sync) {
+      app.occasion = occasion;
+      app.bannerTitle = bannerTitle;
+      app.cutterRole = cutterRole;
+      app.step = 'candle';
+
+      closeOccasionModal();
+      stopMusicianPerformance();
+
+      document.getElementById('topCelebrationBanner').classList.remove('hidden');
+      document.getElementById('celebrationBannerText').textContent = bannerTitle;
+      document.getElementById('cakePlaqueText').textContent = bannerTitle.slice(0, 22);
+
+      const localBox = document.getElementById('localCamBox');
+      const remoteBox = document.getElementById('remoteCamBox');
+      const localCrown = document.getElementById('localCrownFilter');
+      const remoteCrown = document.getElementById('remoteCrownFilter');
+      const divider = document.getElementById('stageDivider');
+      const focusL = document.getElementById('focusLocalBtn');
+      const focusR = document.getElementById('focusRemoteBtn');
+      const balloons = document.getElementById('sideBalloonsLayer');
+
+      // Reset filters and PiP classes
+      localCrown.classList.add('hidden');
+      remoteCrown.classList.add('hidden');
+      [localBox, remoteBox].forEach(b => {
+        b.classList.remove('whatsapp-pip', 'birthday-crown-frame');
+        b.style.left = ''; b.style.top = ''; b.style.right = ''; b.style.bottom = '';
+      });
+
+      for (let i = 0; i < 6; i++) {
+        document.getElementById(`bNode-${i}`).classList.remove('balloon-burst');
+      }
+
+      if (occasion === 'birthday') {
+        divider.classList.add('hidden');
+        focusL.classList.add('hidden');
+        focusR.classList.add('hidden');
+        balloons.classList.remove('hidden');
+
+        // Apply Royal Crown Filter ONLY on the person who cuts the cake
+        if (cutterRole === 'local') {
+          localBox.className = 'relative w-full h-full bg-slate-950 overflow-hidden birthday-crown-frame';
+          localCrown.classList.remove('hidden');
+          remoteBox.className = 'whatsapp-pip bg-slate-900';
+        } else {
+          remoteBox.className = 'relative w-full h-full bg-slate-900 overflow-hidden birthday-crown-frame';
+          remoteCrown.classList.remove('hidden');
+          localBox.className = 'whatsapp-pip bg-slate-950';
+        }
+      } else {
+        divider.classList.remove('hidden');
+        focusL.classList.remove('hidden');
+        focusR.classList.remove('hidden');
+        balloons.classList.add('hidden');
+        localBox.className = 'relative flex-1 h-1/2 sm:h-full bg-slate-950 overflow-hidden';
+        remoteBox.className = 'relative flex-1 h-1/2 sm:h-full bg-slate-900 overflow-hidden';
+      }
+
+      document.getElementById('cakeArena').classList.remove('hidden');
+      document.getElementById('cakeStageBox').classList.remove('cake-sliced');
+      document.getElementById('silverKnifeEl').classList.add('hidden');
+      document.getElementById('silverKnifeEl').classList.remove('knife-sliced');
+
+      document.getElementById('mombattiWrapper').classList.remove('hidden');
+      document.getElementById('mombattiFlameEl').classList.remove('hidden', 'blowing');
+      document.getElementById('mombattiSmokeEl').classList.add('hidden');
+
+      showControlStep('ctrlStepCandle');
+
+      if (sync) {
+        broadcastRoom({ type: 'SETUP_OCCASION', occasion, bannerTitle, cutterRole });
+      }
+    }
+
+    document.getElementById('focusLocalBtn').addEventListener('click', () => applyCameraFocus('local', true));
+    document.getElementById('focusRemoteBtn').addEventListener('click', () => applyCameraFocus('remote', true));
+
+    function applyCameraFocus(target, sync) {
+      const localBox = document.getElementById('localCamBox');
+      const remoteBox = document.getElementById('remoteCamBox');
+      document.getElementById('stageDivider').classList.add('hidden');
+      [localBox, remoteBox].forEach(b => {
+        b.style.left = ''; b.style.top = ''; b.style.right = ''; b.style.bottom = '';
+      });
+      if (target === 'local') {
+        localBox.className = 'relative w-full h-full bg-slate-950 overflow-hidden';
+        remoteBox.className = 'whatsapp-pip bg-slate-900';
+      } else {
+        remoteBox.className = 'relative w-full h-full bg-slate-900 overflow-hidden';
+        localBox.className = 'whatsapp-pip bg-slate-950';
+      }
+      if (sync) broadcastRoom({ type: 'FOCUS_CAM', target });
+    }
+
+    function showControlStep(id) {
+      ['ctrlStepCandle', 'ctrlStepPartnerChoice', 'ctrlStepCutCake', 'ctrlStepDone'].forEach(elId => {
+        document.getElementById(elId).classList.toggle('hidden', elId !== id);
+      });
+    }
+
+    // =========================================================
+    // STEP 1: BLOW MOMBATTI (3 SEC HOLD)
+    // =========================================================
+    function beginHold(mode) {
+      if (mode === 'candle') {
+        document.getElementById('mombattiFlameEl').classList.add('blowing');
+        run3SecBar('barCandle', () => finishCandleBlow(true));
+      } else if (mode === 'cut') {
+        if (app.occasion === 'birthday') {
+          run3SecBar('barCut', () => finishCakeSlice(true));
+        } else {
+          app.selfHolding = true;
+          broadcastRoom({ type: 'JOINT_HOLD', holding: true });
+          refreshJointHoldBadges();
+          evaluateJointHold();
+        }
+      }
+    }
+
+    function cancelHold(mode) {
+      if (mode === 'candle') {
+        document.getElementById('mombattiFlameEl').classList.remove('blowing');
+        stop3SecBar('barCandle');
+      } else if (mode === 'cut') {
+        if (app.occasion === 'birthday') {
+          stop3SecBar('barCut');
+        } else {
+          app.selfHolding = false;
+          broadcastRoom({ type: 'JOINT_HOLD', holding: false });
+          refreshJointHoldBadges();
+          stop3SecBar('barCut');
+        }
+      }
+    }
+
+    function run3SecBar(barId, onComplete) {
+      clearInterval(app.holdInterval);
+      app.holdPct = 0;
+      const bar = document.getElementById(barId);
+      app.holdInterval = setInterval(() => {
+        app.holdPct += (50 / 3000) * 100;
+        bar.style.width = `${Math.min(app.holdPct, 100)}%`;
+        if (app.holdPct >= 100) {
+          clearInterval(app.holdInterval);
+          app.holdInterval = null;
+          bar.style.width = '0%';
+          onComplete();
+        }
+      }, 50);
+    }
+
+    function stop3SecBar(barId) {
+      clearInterval(app.holdInterval);
+      app.holdInterval = null;
+      app.holdPct = 0;
+      const bar = document.getElementById(barId);
+      if (bar) bar.style.width = '0%';
+    }
+
+    function finishCandleBlow(sync) {
+      if (app.step !== 'candle') return;
+      beep(190, 'sine', 0.45, 0.14);
+      document.getElementById('mombattiFlameEl').classList.add('hidden');
+      document.getElementById('mombattiSmokeEl').classList.remove('hidden');
+
+      if (sync) broadcastRoom({ type: 'BLOW_CANDLE' });
+
+      if (app.occasion === 'birthday') {
+        app.step = 'partner_choice';
+        showControlStep('ctrlStepPartnerChoice');
+        const isCutter = app.cutterRole === 'local';
+        const btns = document.getElementById('partnerChoiceBtns');
+        const hint = document.getElementById('partnerChoiceHint');
+        if (isCutter && !app.soloTestMode) {
+          btns.classList.add('hidden');
+          hint.textContent = `${app.partnerName} abhi Balloon phodenge ya Cake katne ke liye Knife bhejenge...`;
+        } else {
+          btns.classList.remove('hidden');
+          hint.textContent = 'Pehle Balloons phodein ya seedha Cake katwayein?';
+        }
+      } else {
+        enterCakeSliceStep();
+      }
+    }
+
+    // =========================================================
+    // STEP 2 (BIRTHDAY): BALLOON BLAST OR KNIFE OPTION
+    // =========================================================
+    function popSingleBalloon(idx) {
+      const node = document.getElementById(`bNode-${idx}`);
+      if (!node.classList.contains('balloon-burst')) {
+        node.classList.add('balloon-burst');
+        beep(340, 'triangle', 0.12, 0.22);
+      }
+    }
+
+    function popAllBalloonsAction() {
+      finishPopAllBalloons(true);
+    }
+
+    function finishPopAllBalloons(sync) {
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => popSingleBalloon(i), i * 100);
+      }
+      if (sync) broadcastRoom({ type: 'POP_BALLOONS' });
+    }
+
+    function bringKnifeAction() {
+      finishBringKnife(true);
+    }
+
+    function finishBringKnife(sync) {
+      if (sync) broadcastRoom({ type: 'BRING_KNIFE' });
+      enterCakeSliceStep();
+    }
+
+    // =========================================================
+    // STEP 3: 3-SEC HOLD CAKE SLICE + PIANIST / GUITARIST
+    // =========================================================
+    function enterCakeSliceStep() {
+      app.step = 'cut';
+      document.getElementById('silverKnifeEl').classList.remove('hidden');
+      showControlStep('ctrlStepCutCake');
+
+      const heading = document.getElementById('cutHeadingText');
+      const sub = document.getElementById('cutSubText');
+      const btn = document.getElementById('btnCutHold');
+      const badges = document.getElementById('jointHoldBadges');
+
+      if (app.occasion === 'birthday') {
+        badges.classList.add('hidden');
+        if (app.cutterRole === 'local' || app.soloTestMode) {
+          heading.textContent = 'Step 3: Cake Katne ke liye 3s Hold Karein';
+          sub.textContent = 'Tap karke 3 second pakde rakhein';
+          btn.classList.remove('hidden');
+        } else {
+          heading.textContent = `${app.partnerName} Cake Kaat Rahe Hain`;
+          sub.textContent = '3 second hold hote hi cake kat jayega...';
+          btn.classList.add('hidden');
+        }
+      } else {
+        heading.textContent = 'Dono Ek Saath 3s Hold Karke Cake Katein';
+        sub.textContent = 'Dono partner ek hi time par button dabaye rakhein';
+        btn.classList.remove('hidden');
+        badges.classList.remove('hidden');
+        refreshJointHoldBadges();
+      }
+    }
+
+    function refreshJointHoldBadges() {
+      const s = document.getElementById('badgeSelfHold');
+      const p = document.getElementById('badgePartnerHold');
+      s.textContent = app.selfHolding ? 'You: Holding' : 'You: Waiting';
+      s.className = app.selfHolding ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200 font-bold' : 'px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300';
+
+      const partnerReady = app.partnerHolding || app.soloTestMode;
+      p.textContent = partnerReady ? `${app.partnerName}: Holding` : `${app.partnerName}: Waiting`;
+      p.className = partnerReady ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200 font-bold' : 'px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300';
+    }
+
+    function evaluateJointHold() {
+      if (app.selfHolding && (app.partnerHolding || app.soloTestMode)) {
+        if (!app.holdInterval) {
+          run3SecBar('barCut', () => finishCakeSlice(true));
+        }
+      } else {
+        stop3SecBar('barCut');
+      }
+    }
+
+    function finishCakeSlice(sync) {
+      if (app.step === 'done') return;
+      app.step = 'done';
+      app.selfHolding = false;
+      app.partnerHolding = false;
+      stop3SecBar('barCut');
+
+      document.getElementById('mombattiWrapper').classList.add('hidden');
+      document.getElementById('silverKnifeEl').classList.add('knife-sliced');
+      document.getElementById('cakeStageBox').classList.add('cake-sliced');
+
+      if (app.occasion === 'birthday') {
+        // Birthday Pianist plays "Happy Birthday to You" on Grand Piano
+        startMusicianPerformance('piano');
+        document.getElementById('doneSubMsg').textContent = 'Live Happy Birthday piano melody ke saath enjoy karein!';
+      } else {
+        // Anniversary & Special Program Guitarist plays acoustic melody
+        startMusicianPerformance('guitar');
+        document.getElementById('doneSubMsg').textContent = 'Live guitar music ke saath celebration enjoy karein!';
+      }
+
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+      }
+
+      showControlStep('ctrlStepDone');
+      if (sync) broadcastRoom({ type: 'SLICE_CAKE' });
+    }
+
+    function resetCakeStageOnly(sync = true) {
+      app.occasion = null;
+      app.step = 'idle';
+      stopMusicianPerformance();
+      document.getElementById('topCelebrationBanner').classList.add('hidden');
+      document.getElementById('cakeArena').classList.add('hidden');
+      document.getElementById('sideBalloonsLayer').classList.add('hidden');
+
+      const localBox = document.getElementById('localCamBox');
+      const remoteBox = document.getElementById('remoteCamBox');
+      document.getElementById('localCrownFilter').classList.add('hidden');
+      document.getElementById('remoteCrownFilter').classList.add('hidden');
+      document.getElementById('stageDivider').classList.remove('hidden');
+      document.getElementById('focusLocalBtn').classList.add('hidden');
+      document.getElementById('focusRemoteBtn').classList.add('hidden');
+      [localBox, remoteBox].forEach(b => {
+        b.classList.remove('whatsapp-pip', 'birthday-crown-frame');
+        b.style.left = ''; b.style.top = ''; b.style.right = ''; b.style.bottom = '';
+      });
+      localBox.className = 'relative flex-1 h-1/2 sm:h-full bg-slate-950 overflow-hidden transition-all duration-300';
+      remoteBox.className = 'relative flex-1 h-1/2 sm:h-full bg-slate-900 overflow-hidden transition-all duration-300';
+
+      if (sync) broadcastRoom({ type: 'RESET_CAKE_ONLY' });
+    }
+
+    // =========================================================
+    // LIVE CHAT + UNREAD MESSAGE TOP POPUP
+    // =========================================================
+    function toggleChatPanel() {
+      app.chatOpen ? closeChatPanel() : openChatPanel();
+    }
+
+    function openChatPanel() {
+      app.chatOpen = true;
+      app.unreadMsgs = 0;
+      document.getElementById('unreadChatCount').classList.add('hidden');
+      document.getElementById('topMsgToast').classList.add('hidden');
+      document.getElementById('liveChatPanel').classList.remove('hidden');
+      document.getElementById('chatTextInput').focus();
+    }
+
+    function closeChatPanel() {
+      app.chatOpen = false;
+      document.getElementById('liveChatPanel').classList.add('hidden');
+    }
+
+    document.getElementById('toastReplyBtn').addEventListener('click', openChatPanel);
+
+    function sendLiveChat() {
+      const inp = document.getElementById('chatTextInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      renderChatBubble(app.userName, txt, true);
+      broadcastRoom({ type: 'LIVE_CHAT', sender: app.userName, text: txt });
+    }
+
+    function renderChatBubble(sender, text, isSelf) {
+      const box = document.getElementById('chatScrollBox');
+      const wrap = document.createElement('div');
+      wrap.className = `flex flex-col ${isSelf ? 'items-end' : 'items-start'}`;
+
+      const bubble = document.createElement('div');
+      bubble.className = isSelf
+        ? 'max-w-[82%] bg-gradient-to-r from-rose-500 to-pink-600 text-white px-3.5 py-2 rounded-2xl rounded-br-sm'
+        : 'max-w-[82%] bg-white/15 text-white px-3.5 py-2 rounded-2xl rounded-bl-sm';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = `block text-[10px] font-bold mb-0.5 ${isSelf ? 'text-rose-100' : 'text-amber-300'}`;
+      nameSpan.textContent = sender;
+
+      const msgSpan = document.createElement('span');
+      msgSpan.textContent = text;
+
+      bubble.appendChild(nameSpan);
+      bubble.appendChild(msgSpan);
+      wrap.appendChild(bubble);
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
+
+      if (!isSelf && !app.chatOpen) {
+        app.unreadMsgs += 1;
+        const badge = document.getElementById('unreadChatCount');
+        badge.textContent = app.unreadMsgs;
+        badge.classList.remove('hidden');
+        triggerTopToast(`${sender} ka message aaya`, text);
+        beep(680, 'sine', 0.14, 0.12);
+      }
+    }
+
+    function triggerTopToast(senderTitle, msgBody) {
+      const toast = document.getElementById('topMsgToast');
+      document.getElementById('toastSenderName').textContent = senderTitle;
+      document.getElementById('toastMsgBody').textContent = msgBody;
+      toast.classList.remove('hidden');
+      toast.classList.add('toast-active');
+      clearTimeout(app.toastTimer);
+      app.toastTimer = setTimeout(() => toast.classList.add('hidden'), 4200);
+    }
+
+    // =========================================================
+    // END CALL — DISCONNECTS & WIPES ROOM BACK TO LOBBY
+    // =========================================================
+    function endCallAndResetAll() {
+      broadcastRoom({ type: 'END_CALL_RESET' });
+      executeCompleteRoomReset();
+    }
+
+    function executeCompleteRoomReset() {
+      stopMusicianPerformance();
+
+      if (app.localStream) {
+        app.localStream.getTracks().forEach(t => t.stop());
+        app.localStream = null;
+      }
+      if (app.conn) {
+        try { app.conn.close(); } catch (e) {}
+        app.conn = null;
+      }
+      if (app.peer) {
+        try { app.peer.destroy(); } catch (e) {}
+        app.peer = null;
+      }
+      if (app.bc) {
+        app.bc.close();
+        app.bc = null;
+      }
+
+      resetCakeStageOnly(false);
+      closeChatPanel();
+      document.getElementById('topMsgToast').classList.add('hidden');
+      document.getElementById('chatScrollBox').innerHTML = `
+        <div class="text-center text-[11px] text-slate-400 py-1">
+          Is room ke chats private hain. Call end hote hi sab reset ho jayega.
+        </div>`;
+
+      const rVid = document.getElementById('remoteVideoEl');
+      rVid.srcObject = null;
+      rVid.classList.add('hidden');
+      document.getElementById('remoteFallbackAvatar').classList.remove('hidden');
+      document.getElementById('remoteAvatarLetter').innerHTML = '<i data-lucide="heart" class="w-9 h-9 text-white fill-white/80"></i>';
+      document.getElementById('partnerOnlineDot').className = 'w-2 h-2 rounded-full bg-amber-400';
+      document.getElementById('partnerOnlineLabel').textContent = 'LoveDilSe Live';
+
+      app.isConnected = false;
+      app.unreadMsgs = 0;
+      document.getElementById('unreadChatCount').classList.add('hidden');
+
+      document.getElementById('roomScreen').classList.add('hidden');
+      document.getElementById('lobbyScreen').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
