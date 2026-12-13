@@ -30,6 +30,11 @@
       user-select: text;
     }
 
+    <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background: radial-gradient(circle at 25% 15%, #2a0e3d 0%, #0d0717 55%, #06030a 100%);
